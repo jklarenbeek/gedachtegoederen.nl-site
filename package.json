@@ -1,0 +1,20 @@
+{
+  "name": "gedachtegoederen",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "build": "node build.js",
+    "dev": "node build.js --serve",
+    "start": "npm run dev",
+    "test": "npm run build && node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "@fontsource/anton": "^5.2.0",
+    "@fontsource-variable/dm-sans": "^5.2.0",
+    "@fontsource-variable/caveat": "^5.2.0",
+    "esbuild": "0.28.1",
+    "playwright": "1.61.1"
+  }
+}

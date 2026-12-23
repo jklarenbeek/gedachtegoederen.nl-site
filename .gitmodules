@@ -1,0 +1,8 @@
+[submodule "vendor/jarenjs"]
+	path = vendor/jarenjs
+	url = https://github.com/jklarenbeek/jarenjs.git
+	shallow = true
+[submodule "vendor/tangleai"]
+	path = vendor/tangleai
+	url = https://github.com/jklarenbeek/tangleai.git
+	shallow = true
