@@ -10,7 +10,21 @@ Klik op een voorwerp voor een selectie van het werk. Veeg, kies een miniatuur of
 
 De galerijen tonen 36 foto's, tekeningen en schermafbeeldingen. [src/works.js](src/works.js) bevat de Nederlandse bijschriften, bronpagina’s en bekende naamsvermeldingen. [sources.json](sources.json) koppelt iedere lokale WebP aan de exacte bron of de live toepassing voor de drie schermafbeeldingen. De werken en foto's blijven van de oorspronkelijke rechthebbenden. De licentie van de repository geldt niet voor deze beelden.
 
-Een link zoals [Jipinx · Yijing Explorer](https://jklarenbeek.github.io/gedachtegoederen.nl-site/#jipinx/2) verwijst naar de tweede afdruk van Jipinx. Houd de volgorde van de werken in stand om gedeelde links geldig te houden.
+Een link zoals [Jipinx · Yijing Explorer](https://jklarenbeek.github.io/gedachtegoederen.nl-site/jipinx/#2) verwijst naar de tweede afdruk van Jipinx. Houd de volgorde van de werken in stand om gedeelde links geldig te houden.
+
+## Beeldarchief
+
+De [vijf verhalen](https://jklarenbeek.github.io/gedachtegoederen.nl-site/archief/) hebben samen 19 beelden. Het jaartal op een kaart is het jaar van het verhaal. Bekijk het bijschrift bij de afdruk voor de datering en de bron van het beeld. In [src/archive.js](src/archive.js) staan de verhalen, in [sources.json](sources.json) de originele bestanden per jaar en volgnummer. Voor de studie Onderweg komt het kaartbeeld uit de linkerhelft van pagina 86 van de pdf.
+
+De luchtfoto’s van Beeldmateriaal Nederland via PDOK (CC BY) gebruiken per plek hetzelfde kader van 240 bij 160 meter in EPSG:28992, gecentreerd op de BAG-adrespunten. Vergelijk [Zaandam in 2016 en 2024](https://jklarenbeek.github.io/gedachtegoederen.nl-site/archief/2008/#vergelijk) en [Krommenie in 2016 en 2025](https://jklarenbeek.github.io/gedachtegoederen.nl-site/archief/2025/#vergelijk). Ook voor archiefbeelden en afgeleide deelkaarten blijven de rechten bij de oorspronkelijke rechthebbenden. Bronvermelding alleen geeft geen gebruiksrecht.
+
+## Vindbaarheid en delen
+
+De build maakt met JarenJS voor iedere route een HTML-bestand met de zichtbare inhoud, een canonical, Open Graph, X-kaart en JSON-LD. De beschrijvingen staan in [src/pages.js](src/pages.js). De oude links met een hekje blijven werken. Deel de nieuwe paden voor een eigen voorbeeld per profiel en verhaal. Een volgnummer na het hekje selecteert een afdruk binnen die pagina.
+
+De standaardwaarde voor SITE_URL is de GitHub Pages-preview. Stel bij verhuizing naar een eigen domein SITE_URL op de volledige publieke basis-URL in tijdens de build. Controleer dan ook robots.txt aan de hoofdmap van het domein. Op GitHub Pages staat de site in een submap en bepaalt het hoofddomein welk robots.txt-bestand geldt. De sitemap staat in [sitemap.xml](https://jklarenbeek.github.io/gedachtegoederen.nl-site/sitemap.xml).
+
+Na een wijziging aan de omslagbeelden of titels genereer je de JPEG-bestanden in public/delen opnieuw met `npm run build && node cards.js` met Playwright Chromium geïnstalleerd. Neem de afbeeldingen mee in de commit. De volgende build kopieert ze naar dist/.
 
 ## Lokaal
 
@@ -22,11 +36,11 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:5173](http://127.0.0.1:5173/). De ontwikkelserver volgt wijzigingen in de JavaScript- en CSS-bronnen. Start hem opnieuw na een wijziging in public/.
+Open [localhost:5173](http://127.0.0.1:5173/). De ontwikkelserver volgt wijzigingen in de JavaScript- en CSS-bronnen. Start hem opnieuw na een wijziging in public/ of om de statische HTML opnieuw te genereren.
 
 ## Onderhoud
 
-- In [src/makers.js](src/makers.js) staan de profielen, zoektermen en portfoliolinks. De websites van de makers zijn de bronnen voor de teksten. Werk ook de eenvoudige HTML-versie in [public/index.html](public/index.html) bij als een link wijzigt.
+- In [src/makers.js](src/makers.js) staan de profielen, zoektermen en portfoliolinks. De websites van de makers zijn de bronnen voor de teksten. De statische pagina’s worden met dezelfde gegevens opgebouwd.
 - [src/archive.js](src/archive.js) vermeldt bronnen per gebeurtenis. Het eerste jaar in het archief is geen vastgestelde oprichtingsdatum. De oude website vermeldde de eerdere ateliers aan Oostzijde 355. De stichting leverde de huidige bezetting en verhuisdatum aan.
 - JarenJS verzorgt de weergave en DOM-updates. TangleAI doorzoekt lokaal de profielen via de lexicale index van JarenJS. Geen API-sleutel of server nodig. De build leest de publieke exports uit de twee vastgezette submodules, zonder hun eigen ontwikkelomgevingen te installeren.
 - De lettertypen Anton, DM Sans en Caveat worden lokaal geladen. De distributie bevat de licenties in licenses.txt.

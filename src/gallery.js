@@ -11,20 +11,31 @@ const lines = {
   patroon: 'M10 100Q10 1 43 12Q15 50 4 25Q16 0 42 39Q-6 28 20 1M105 64Q65 55 70 88Q100 67 92 50Q64 68 94 95Q105 67 69 60',
 }
 
-export function gallery(maker, { index, expanded, direction }, icon) {
+export function imagePath(item, index) {
+  const prefix = item.year ? 'archief/' + item.year : 'werk/' + item.art
+  return prefix + '-' + (index + 1) + '.webp'
+}
+
+export function gallery(maker, { index, expanded, direction, comparing }, icon) {
   const { works, art, color } = maker
   const work = works[index]
-  const src = i => 'werk/' + art + '-' + (i + 1) + '.webp'
+  const src = i => imagePath(maker, i)
   const control = (action, label, glyph) => h('button', {
     class: action, 'aria-label': label, title: label, on: { click: action },
   }, icon(glyph))
-  return h('section', { class: 'gallery', 'aria-label': 'Werk van ' + maker.name,
+  return h('section', { class: 'gallery', 'aria-label': maker.title ?? 'Werk van ' + maker.name,
     style: { backgroundColor: color } },
     h('svg', { class: 'ink', viewBox: '0 0 100 100', preserveAspectRatio: 'none',
       'aria-hidden': true, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.1,
       'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, h('path', { d: lines[art] })),
     h('div', { class: 'stage' },
       control('prev', 'Vorig beeld', 'next'),
+      comparing ? h('div', { class: 'comparison' },
+        h('img', { src: src(index), alt: work.alt }),
+        h('img', { src: src(index + 1), alt: works[index + 1].alt }),
+        h('span', {}, '2016'), h('span', {}, String(maker.compare)),
+        h('input', { type: 'range', min: 0, max: 100, 'aria-label': 'Grens tussen beide luchtfoto’s',
+          on: { input: 'split' } })) :
       h('button', { class: 'print', 'aria-label': expanded ? 'Zoom wisselen' : 'Bekijk op groot formaat',
         on: { click: expanded ? 'zoom' : 'expand' } },
         h('span', { class: 'paper ' + direction, key: index },
@@ -33,7 +44,7 @@ export function gallery(maker, { index, expanded, direction }, icon) {
       control('forward', 'Volgend beeld', 'next')),
     h('div', { class: 'caption', 'aria-live': 'polite', 'aria-atomic': true },
       h('a', { href: work.source, target: '_blank', rel: 'noopener', title: 'Naar de bron' },
-        work.title, icon('arrow')),
+        comparing ? 'Schuif door de tijd' : work.title, icon('arrow')),
       h('small', {}, work.credit ?? maker.name)),
     h('div', { class: 'strip' }, works.map((item, i) =>
       h('button', { class: 'thumb', 'aria-pressed': i === index,

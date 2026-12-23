@@ -1,4 +1,4 @@
-import { gallery } from './gallery.js'
+import { gallery, imagePath } from './gallery.js'
 import { archive } from './archive.js'
 import { h } from '@jarenjs/view'
 import { makers, search } from './makers.js'
@@ -31,13 +31,13 @@ export const colors = ['#191915', '#1944ff', '#fc5727', '#ff64b9', '#77ac00']
 export function home({ sound, drawing, ink, order, symmetry }) {
   return h('div', { class: 'poster' },
     h('header', {},
-      h('a', { href: '#', class: 'brand', 'aria-label': 'Gedachtegoederen' },
+      h('a', { href: './', class: 'brand', 'aria-label': 'Gedachtegoederen' },
         h('img', { src: 'mark.svg', alt: '', width: 62, height: 62 })),
       h('nav', { 'aria-label': 'Hoofdnavigatie' },
-        h('a', { href: '#makers' }, 'Makers'),
-        h('a', { href: '#stichting' }, 'Over ons'),
-        h('a', { href: '#archief' }, 'Archief'),
-        h('a', { href: '#contact', class: 'contact pill' }, 'Contact', icon('arrow')))),
+        h('a', { href: 'makers/' }, 'Makers'),
+        h('a', { href: 'stichting/' }, 'Over ons'),
+        h('a', { href: 'archief/' }, 'Archief'),
+        h('a', { href: 'contact/', class: 'contact pill' }, 'Contact', icon('arrow')))),
     h('main', {},
       h('div', { class: 'doodles', 'aria-hidden': true }),
       h('h1', {},
@@ -45,14 +45,14 @@ export function home({ sound, drawing, ink, order, symmetry }) {
         h('span', { class: 'line' }, 'Gedachte'),
         h('span', { class: 'line' }, 'goederen')),
       h('div', { class: 'objects', 'aria-label': 'Ateliers' }, makers.map((m, i) =>
-        h('a', { key: m.id, href: '#' + m.id, class: 'piece slot-' + order[i],
+        h('a', { key: m.id, href: m.id + '/', class: 'piece slot-' + order[i],
           draggable: false, 'data-art': m.art, 'data-number': i },
           h('div', { class: 'float' }, art(m)),
           h('span', { class: 'label' }, m.name, icon('arrow'))))),
       h('div', { class: 'hint', 'aria-hidden': true }, 'Klik of sleep'),
       h('canvas', { class: drawing ? 'active' : '', 'aria-label': 'Tekening' })),
     h('footer', {},
-      h('a', { href: '#contact', class: 'location' }, icon('pin'), 'Krommenie, NL', h('time', {})),
+      h('a', { href: 'contact/', class: 'location' }, icon('pin'), 'Krommenie, NL', h('time', {})),
       h('div', { class: 'tools' }, drawing ? [
         ...colors.map((color, i) => h('button', {
           class: 'swatch', style: { background: color }, on: { click: { ink: color } },
@@ -82,7 +82,7 @@ function directory(query) {
       h('input', { type: 'search', placeholder: 'Naam, vak of materiaal', maxlength: 60,
         'aria-label': 'Zoek makers', on: { input: 'search' } })),
     h('div', { class: 'results', 'aria-live': 'polite' }, matches.length ?
-      matches.map(m => h('a', { key: m.id, href: '#' + m.id }, art(m),
+      matches.map(m => h('a', { key: m.id, href: m.id + '/' }, art(m),
         h('div', {}, m.name, h('small', {}, m.field)), icon('arrow'))) :
       h('p', {}, 'Niets gevonden. Probeer eens wind, gitaar of code.')),
   ]
@@ -100,8 +100,8 @@ function profile(maker, slides) {
       maker.id === 'jipinx' && h('div', { class: 'demos' }, maker.works.slice(0, 3).map(w =>
         h('a', { href: w.source, target: '_blank', rel: 'noopener' }, w.title, icon('arrow')))),
       h('div', { class: 'links' }, maker.links.map(([text, url]) => external(text, url))),
-      h('div', { class: 'pages' }, h('a', { href: '#makers' }, 'Alle makers'),
-        h('a', { href: '#' + next.id }, 'Volgende', icon('next')))),
+      h('div', { class: 'pages' }, h('a', { href: 'makers/' }, 'Alle makers'),
+        h('a', { href: next.id + '/' }, 'Volgende', icon('next')))),
   ]
 }
 
@@ -113,7 +113,7 @@ function about() {
     h('p', {}, 'Wij zijn de acht makers van Stichting Gedachtegoederen. In december 2025 verhuisden we van Zaandam naar de oude school aan de Populierenlaan in Krommenie. In de lokalen werken we ieder aan ons eigen vak. Op de gang komen we elkaar tegen.'),
     h('p', {}, 'We delen het gebouw met ', h('a', { href: 'https://www.gymmotivationforyou.nl/kickboksschool-zaanstad',
       target: '_blank', rel: 'noopener' }, 'Motivation For You ↗'), ', de kickboksschool van Mo.'),
-    h('a', { href: '#makers', class: 'pill primary' }, 'Ontmoet de makers', icon('next')),
+    h('a', { href: 'makers/', class: 'pill primary' }, 'Ontmoet de makers', icon('next')),
   ]
 }
 
@@ -130,19 +130,42 @@ function contact() {
 
 export function panel(id, query, slides) {
   const maker = makers.find(m => m.id === id)
-  const content = maker ? profile(maker, slides) : ({ makers: directory, stichting: about, archief: timeline, contact })[id](query)
-  return h('article', { key: id, class: maker ? 'profile' : id + '-page' },
-    button('close', slides?.expanded ? 'Terug naar profiel' : 'Sluiten', icon('close')), ...content)
+  const chapter = archive.find(entry => entry.id === id)
+  const content = chapter ? historyPage(chapter, slides) : maker ? profile(maker, slides)
+    : ({ makers: directory, stichting: about, archief: timeline, contact })[id](query)
+  const className = chapter ? 'profile history' : maker ? 'profile' : id + '-page'
+  return h('article', { key: id, class: className },
+    button('close', slides?.expanded ? (chapter ? 'Terug naar verhaal' : 'Terug naar profiel') : 'Sluiten', icon('close')),
+    ...content)
 }
 
 function timeline() {
   return [
-    title('Archief'),
-    ...archive.map(({ year, title, story, sources }) => h('section', {},
-      h('h3', {}, h('span', {}, year), title),
-      h('p', {}, story),
-      h('div', { class: 'links' }, sources.map(([label, href]) =>
-        h('a', { href, ...(href.startsWith('#') ? {} : { target: '_blank', rel: 'noopener' }) },
-          label, icon('arrow')))))),
+    h('div', { class: 'album-title' }, title('Archief'), h('span', {}, 'Door de jaren heen')),
+    h('div', { class: 'album' }, archive.map((item, i) =>
+      h('a', { href: item.id + '/', style: { backgroundColor: item.color } },
+        h('span', { class: 'snapshot' }, h('img', { src: imagePath(item, i === 0 ? 1 : 0), alt: '' })),
+        h('strong', {}, item.year), h('span', {}, item.title, icon('arrow'))))),
+  ]
+}
+
+function historyPage(item, slides) {
+  const next = archive[(archive.indexOf(item) + 1) % archive.length]
+  return [
+    h('nav', { class: 'years', 'aria-label': 'Archief per jaar' },
+      h('a', { href: 'archief/' }, 'Archief'),
+      archive.map(({ year, id }) => h('a', { href: id + '/',
+        'aria-current': item.id === id ? 'page' : undefined }, year))),
+    gallery(item, slides, icon),
+    h('div', { class: 'copy' },
+      title(item.title),
+      h('p', {}, item.story),
+      item.note && h('p', {}, item.note),
+      item.compare && button('compare', 'Vergelijk luchtfoto’s', icon('shuffle'), 'Vergelijk luchtfoto’s'),
+      h('div', { class: 'demos' }, item.sources.map(([label, href]) =>
+        h('a', { href, ...(href.startsWith('https:') ? { target: '_blank', rel: 'noopener' } : {}) },
+          label, icon('arrow')))),
+      h('div', { class: 'pages' }, h('a', { href: 'archief/' }, 'Alle verhalen'),
+        h('a', { href: next.id + '/' }, 'Naar ' + next.year, icon('next')))),
   ]
 }

@@ -31,6 +31,20 @@ const options = {
     },
   }],
 }
+// Bundle the shared JarenJS views with the same pinned packages for static HTML.
+const { outputFiles } = await build({ ...options, entryPoints: ['src/static.js'], platform: 'node', write: false })
+const { documents } = await import('data:text/javascript;base64,' + Buffer.from(outputFiles[0].contents).toString('base64'))
+const root = new URL(process.env.SITE_URL ?? 'https://jklarenbeek.github.io/gedachtegoederen.nl-site/')
+if (!root.pathname.endsWith('/')) root.pathname += '/'
+const entries = documents(root.href)
+for (const { id, html } of entries) {
+  await mkdir(resolve('dist', id), { recursive: true })
+  await writeFile(resolve('dist', id, 'index.html'), html)
+}
+const locations = entries.map(({ url }) => '<url><loc>' + url + '</loc></url>').join('\n')
+await writeFile('dist/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + locations + '\n</urlset>\n')
+await writeFile('dist/robots.txt', 'User-agent: *\nAllow: /\nSitemap: ' + root.href + 'sitemap.xml\n')
+
 if (process.argv.includes('--serve')) {
   const ctx = await context(options)
   await ctx.watch()

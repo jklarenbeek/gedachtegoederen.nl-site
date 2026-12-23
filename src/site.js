@@ -1,42 +1,60 @@
 import { setupGallery, zoom } from './gallery.js'
 import { createDomRenderer } from '@jarenjs/view'
-import { makers } from './makers.js'
+import { metadata, pages, pathFor } from './pages.js'
 import { home, panel, colors } from './views.js'
 import { setupPoster } from './poster.js'
 
 const state = { sound: false, symmetry: false, drawing: false, ink: colors[1], order: [0, 2, 3, 4, 1, 5, 6] }
+const base = document.baseURI
+document.querySelector('base').href = base
+document.querySelector('#site').replaceChildren()
 const dialog = document.querySelector('dialog')
 const render = createDomRenderer(document.querySelector('#site'), { onEvent })
 const renderPanel = createDomRenderer(document.querySelector('#panel'), { onEvent })
-const pages = ['makers', 'stichting', 'archief', 'contact', ...makers.map(m => m.id)]
-const current = () => location.hash.slice(1).split('/')[0]
+const byPath = new Map(pages.map(page => [new URL(pathFor(page.id), base).pathname, page]))
+let active
 let slides
 let maker
 let scrollBeforeExpand = 0
 
-function showSlide(step) {
+function updateHead(page) {
+  const { label, url, tags, json } = metadata(page, document.documentElement.dataset.root)
+  document.title = label
+  document.querySelector('[rel=canonical]').href = url
+  for (const [key, value] of Object.entries(tags)) {
+    document.querySelector(`meta[${key.startsWith('og:') ? 'property' : 'name'}="${key}"]`).content = value
+  }
+  document.querySelector('[type="application/ld+json"]').textContent = json
+}
+
+function showSlide(step, comparing = false) {
   const count = maker.works.length
+  slides.comparing = comparing
   slides.index = (slides.index + step + count) % count
   slides.direction = step < 0 ? 'backward' : 'onward'
-  dialog.querySelector('.print').classList.remove('zoomed')
-  const suffix = slides.index ? '/' + (slides.index + 1) : ''
-  history.replaceState(null, '', '#' + maker.id + suffix)
-  renderPanel(panel(maker.id, '', slides))
-  note((makers.indexOf(maker) + slides.index) % makers.length)
+  dialog.querySelector('.print')?.classList.remove('zoomed')
+  const suffix = comparing ? '#vergelijk' : slides.index ? '#' + (slides.index + 1) : ''
+  history.replaceState(null, '', location.pathname + location.search + suffix)
+  renderPanel(panel(active.id, '', slides))
+  note((pages.indexOf(active) + slides.index) % 7)
 }
 
 function toggleSize() {
   if (!slides.expanded) scrollBeforeExpand = dialog.scrollTop
   slides.expanded = !slides.expanded
-  dialog.querySelector('.print').classList.remove('zoomed')
+  dialog.querySelector('.print')?.classList.remove('zoomed')
   dialog.classList.toggle('expanded', slides.expanded)
   renderPanel(panel(maker.id, '', slides))
   dialog.scrollTop = slides.expanded ? 0 : scrollBeforeExpand
-  dialog.querySelector('.print').focus({ preventScroll: true })
+  dialog.querySelector('.print, .comparison input').focus({ preventScroll: true })
 }
 setupGallery(dialog, showSlide)
 dialog.addEventListener('keydown', event => {
-  if (!maker || event.altKey || event.metaKey || event.ctrlKey) return
+  if (event.key === 'Escape' && slides.expanded) {
+    event.preventDefault()
+    return toggleSize()
+  }
+  if (!maker || event.target.matches('input') || event.altKey || event.metaKey || event.ctrlKey) return
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
     event.preventDefault()
     showSlide(event.key === 'ArrowLeft' ? -1 : 1)
@@ -61,28 +79,55 @@ function note(index, delay = 0) {
 }
 
 function navigate() {
-  if (current() === 'jipinx-gemmaakt') history.replaceState(null, '', '#makers')
-  const id = current()
-  maker = makers.find(item => item.id === id)
-  const requested = Number(location.hash.split('/')[1]) - 1
-  slides = { index: maker?.works[requested] ? requested : 0, expanded: false, direction: '' }
+  // Resolve the original hash links as well as clean, directly servable paths.
+  const hash = location.hash.slice(1)
+  const legacy = pages.find(p => p.id && (p.id === hash || hash.startsWith(p.id + '/') && p.item))
+  if (legacy || hash === 'jipinx-gemmaakt') {
+    const suffix = legacy && hash.slice(legacy.id.length + 1)
+    history.replaceState(null, '', new URL(pathFor(legacy?.id ?? 'makers') + (suffix ? '#' + suffix : ''), base))
+  }
+  active = byPath.get(location.pathname.replace(/index\.html$/, '')) ?? pages[0]
+  updateHead(active)
+  maker = active.item
+  const requested = Number(location.hash.slice(1)) - 1
+  const comparing = Boolean(maker?.compare && location.hash === '#vergelijk')
+  const index = comparing ? maker.works.length - 2 : maker?.works[requested] ? requested : 0
+  slides = { index, expanded: false, direction: '', comparing }
   dialog.classList.remove('expanded')
-  if (!pages.includes(id)) {
+  if (!active.id) {
     dialog.close()
     return
   }
   if (state.drawing) onEvent('done')
-  renderPanel(panel(id, '', slides))
+  renderPanel(panel(active.id, '', slides))
   if (!dialog.open) dialog.showModal()
   dialog.scrollTop = 0
   document.querySelector('#heading').focus({ preventScroll: true })
-  const index = makers.findIndex(m => m.id === id)
-  if (index >= 0) note(index)
+  if (maker) note(pages.indexOf(active) % 7)
 }
+
+document.addEventListener('click', event => {
+  const link = event.target.closest('a')
+  if (!link || link.target || event.defaultPrevented || event.button || event.metaKey ||
+      event.ctrlKey || event.shiftKey || event.altKey || link.origin !== location.origin ||
+      !byPath.has(link.pathname)) return
+  event.preventDefault()
+  history.pushState(null, '', link.href)
+  navigate()
+})
 
 function onEvent(action, event) {
   if (Number.isInteger(action.slide)) return showSlide(action.slide - slides.index)
   switch (action) {
+    case 'compare': {
+      showSlide(maker.works.length - 2 - slides.index, true)
+      dialog.scrollTop = 0
+      dialog.querySelector('.comparison input').focus({ preventScroll: true })
+      return
+    }
+    case 'split':
+      event.target.parentElement.style.setProperty('--split', event.target.value + '%')
+      return
     case 'expand': return toggleSize()
     case 'zoom': return zoom(event)
     case 'prev': return showSlide(-1)
@@ -90,7 +135,7 @@ function onEvent(action, event) {
     case 'search': return renderPanel(panel('makers', event.target.value))
     case 'close':
       if (slides.expanded) return toggleSize()
-      history.replaceState(null, '', location.pathname + location.search)
+      history.replaceState(null, '', base)
       return navigate()
     case 'audio':
       state.sound = !state.sound
@@ -120,7 +165,7 @@ function onEvent(action, event) {
 
 render(home(state))
 const poster = setupPoster(state, note)
-window.addEventListener('hashchange', navigate)
+window.addEventListener('popstate', navigate)
 dialog.addEventListener('cancel', event => { event.preventDefault(); onEvent('close') })
 dialog.addEventListener('click', event => {
   if (event.target === dialog) onEvent('close')
