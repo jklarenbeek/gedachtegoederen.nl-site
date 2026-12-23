@@ -2,7 +2,15 @@
 
 [Open de interactieve poster](https://jklarenbeek.github.io/gedachtegoederen.nl-site/)
 
-De zes voorwerpen zijn speciaal voor de poster gegenereerde illustraties, geen afbeeldingen van het werk van de makers. Via ieder voorwerp ga je naar een atelier. De makerslijst ondersteunt zoeken op naam, materiaal en vak. Met het potlood kun je tekenen. Het bloemsymbool herhaalt iedere lijn acht keer rond het midden. De tekening blijft in het geopende tabblad tot je herlaadt.
+De zeven voorwerpen zijn speciaal voor de poster gegenereerde illustraties, geen afbeeldingen van het werk van de makers. Via ieder voorwerp ga je naar een atelier. De makerslijst ondersteunt zoeken op naam, materiaal en vak. Met het potlood kun je tekenen. Het bloemsymbool herhaalt iedere lijn acht keer rond het midden. De tekening blijft in het geopende tabblad tot je herlaadt.
+
+## Werk bekijken
+
+Klik op een voorwerp voor een selectie van het werk. Veeg, kies een miniatuur of gebruik de pijltjestoetsen. De titel onder de foto opent de bron. Klik op een afdruk voor het volledige beeld, klik nogmaals om in te zoomen en sleep om details te bekijken. Escape sluit eerst de vergroting en daarna het profiel.
+
+De galerijen tonen 36 foto's, tekeningen en schermafbeeldingen. [src/works.js](src/works.js) bevat de Nederlandse bijschriften, bronpagina’s en bekende naamsvermeldingen. [sources.json](sources.json) koppelt iedere lokale WebP aan de exacte bron of de live toepassing voor de drie schermafbeeldingen. De werken en foto's blijven van de oorspronkelijke rechthebbenden. De licentie van de repository geldt niet voor deze beelden.
+
+Een link zoals [Jipinx · Yijing Explorer](https://jklarenbeek.github.io/gedachtegoederen.nl-site/#jipinx/2) verwijst naar de tweede afdruk van Jipinx. Houd de volgorde van de werken in stand om gedeelde links geldig te houden.
 
 ## Lokaal
 

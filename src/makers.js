@@ -1,3 +1,4 @@
+import { works } from './works.js'
 import { createLexicalIndex, lexicalTerms } from '@tangleai/core/lexical'
 
 export const makers = [
@@ -37,18 +38,26 @@ export const makers = [
     topics: 'podium muziek stem geluid klank ritme performance acteren interactie',
   },
   {
-    id: 'jipinx-gemmaakt', name: 'Jipinx & Gemmaakt', art: 'pixel', color: '#d5b9ff',
-    field: 'Software & beeldende kunst',
-    bio: 'Joham (Jipinx) maakt software, van de kassa in een theewinkel tot deze interactieve poster. Gemma Zuidervaart (Gemmaakt) vindt patronen in de stad. In Het Kanten Randje verweeft ze vormen uit Amsterdam en ideeën van architect Berlage in een doek van acht bij vijf meter.',
-    links: [['Jipinx', 'https://jipinx.nl/'], ['Gemmaakt', 'https://magicaleggonair.wixsite.com/mysite'],
-      ['This Art Fair', 'https://thisartfair.com/artist/gemma-zuidervaart/'], ['Instagram', 'https://www.instagram.com/gemma_zuidervaart/'],
-      ['Steemit', 'https://steemit.com/@gemmaakt'], ['LinkedIn', 'https://www.linkedin.com/in/gemma-zuidervaart-klarenbeek-b35b42182']],
-    topics: 'digitaal code ontwerp computer interactie programmeren patronen textiel kunst symmetrie Amsterdam Patterns',
+    id: 'jipinx', name: 'Jipinx', art: 'pixel', color: '#d5b9ff',
+    field: 'Software & interactie',
+    bio: 'Joham bouwt software onder de naam Jipinx. In Monkey Grove oefenen kinderen spelenderwijs met rekenen en taal. Yijing Explorer laat zien hoe de 64 hexagrammen van de I Tjing samenhangen. Met Protosim draai je de code van een microcontroller op je eigen computer.',
+    links: [['jipinx.nl', 'https://jipinx.nl/'], ['GitHub', 'https://github.com/jklarenbeek'],
+      ['LinkedIn', 'https://www.linkedin.com/in/jklarenbeek/']],
+    topics: 'digitaal code ontwerp computer interactie programmeren game spel muziek educatie simulatie AVR firmware elektronica RP2040 RP2350',
   },
-]
+  {
+    id: 'gemmaakt', name: 'Gemmaakt', art: 'patroon', color: '#ff9acc',
+    field: 'Beeldende kunst & patronen',
+    bio: 'Gemma Zuidervaart tekent wat ze meemaakt. Haar Jungle Drawings zijn geïnspireerd op haar reizen naar Iquitos in de Peruaanse Amazone. Voor Amsterdam Patterns vertaalde ze tien Amsterdamse woonplekken uit haar eigen leven naar een patroon dat van de muur het plafond op loopt.',
+    links: [['Magical Egg', 'https://magicaleggonair.wixsite.com/mysite'], ['Instagram', 'https://www.instagram.com/gemma_zuidervaart/'],
+      ['This Art Fair', 'https://thisartfair.com/artist/gemma-zuidervaart/'], ['Steemit', 'https://steemit.com/@gemmaakt'],
+      ['LinkedIn', 'https://www.linkedin.com/in/gemma-zuidervaart-klarenbeek-b35b42182']],
+    topics: 'patronen textiel kunst symmetrie Amsterdam Patterns installatie kant illustratie tekening',
+  },
+].map(maker => ({ ...maker, works: works[maker.art] }))
 
-const index = createLexicalIndex(makers.map(({ id, name, field, bio, topics }) => {
-  const terms = lexicalTerms([name, field, bio, topics].join(' '))
+const index = createLexicalIndex(makers.map(({ id, name, field, bio, topics, works }) => {
+  const terms = lexicalTerms([name, field, bio, topics, ...works.map(w => w.title)].join(' '))
   // Also find partial words as the visitor types a name or discipline.
   const prefixes = new Set(terms.flatMap(word => Array.from(word, (_, i) => word.slice(0, i + 1))))
   return { id, text: [...terms, ...prefixes].join(' ') }

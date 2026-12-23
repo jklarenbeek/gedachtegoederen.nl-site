@@ -1,8 +1,10 @@
+import { gallery } from './gallery.js'
 import { archive } from './archive.js'
 import { h } from '@jarenjs/view'
 import { makers, search } from './makers.js'
 
 const paths = {
+  expand: 'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
   arrow: 'M5 19 19 5M5 5h14v14',
   next: 'M3 12h18m-8-8 8 8-8 8',
   close: 'M5 5l14 14M5 19 19 5',
@@ -86,14 +88,17 @@ function directory(query) {
   ]
 }
 
-function profile(maker) {
+function profile(maker, slides) {
   const i = makers.indexOf(maker)
   const next = makers[(i + 1) % makers.length]
   return [
-    h('div', { class: 'portrait', style: { background: maker.color } }, art(maker)),
+    gallery(maker, slides, icon),
     h('div', { class: 'copy' },
-      h('small', {}, maker.field), title(maker.name),
+      h('div', { class: 'signature' }, art(maker), h('small', {}, maker.field)),
+      title(maker.name),
       h('p', {}, maker.bio),
+      maker.id === 'jipinx' && h('div', { class: 'demos' }, maker.works.slice(0, 3).map(w =>
+        h('a', { href: w.source, target: '_blank', rel: 'noopener' }, w.title, icon('arrow')))),
       h('div', { class: 'links' }, maker.links.map(([text, url]) => external(text, url))),
       h('div', { class: 'pages' }, h('a', { href: '#makers' }, 'Alle makers'),
         h('a', { href: '#' + next.id }, 'Volgende', icon('next')))),
@@ -123,11 +128,11 @@ function contact() {
   ]
 }
 
-export function panel(id, query) {
+export function panel(id, query, slides) {
   const maker = makers.find(m => m.id === id)
-  const content = maker ? profile(maker) : ({ makers: directory, stichting: about, archief: timeline, contact })[id](query)
+  const content = maker ? profile(maker, slides) : ({ makers: directory, stichting: about, archief: timeline, contact })[id](query)
   return h('article', { key: id, class: maker ? 'profile' : id + '-page' },
-    button('close', 'Sluiten', icon('close')), ...content)
+    button('close', slides?.expanded ? 'Terug naar profiel' : 'Sluiten', icon('close')), ...content)
 }
 
 function timeline() {
