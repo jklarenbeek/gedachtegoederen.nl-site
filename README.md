@@ -45,6 +45,20 @@ Open [localhost:5173](http://127.0.0.1:5173/). De ontwikkelserver volgt wijzigin
 - JarenJS verzorgt de weergave en DOM-updates. TangleAI doorzoekt lokaal de profielen via de lexicale index van JarenJS. Geen API-sleutel of server nodig. De build leest de publieke exports uit de twee vastgezette submodules, zonder hun eigen ontwikkelomgevingen te installeren.
 - De lettertypen Anton, DM Sans en Caveat worden lokaal geladen. De distributie bevat de licenties in licenses.txt.
 
+## ZIP voor de hostingprovider
+
+Voer na de lokale installatie in de hoofdmap uit
+
+```sh
+npm run package
+```
+
+Dit bouwt de actuele website in een lege tijdelijke map voor `https://gedachtegoederen.nl/`, ook als `SITE_URL` anders staat ingesteld. De preview in `dist/` blijft intact. Het ZIP-bestand verschijnt in de hoofdmap van het project, bijvoorbeeld `gedachtegoederen.nl-v1.2.1.zip`.
+
+De bestandsnaam volgt de versie in `package.json`. Een volgende build met dezelfde versie vervangt die ZIP. Voor een nieuw versienummer kun je eerst `npm version patch --no-git-tag-version` uitvoeren. Oudere versies blijven bewaard.
+
+Stuur de ZIP naar de provider. Laat de provider de bestaande site eerst veiligstellen en daarna de ZIP rechtstreeks in de webroot uitpakken, met `index.html` op het hoogste niveau. De provider heeft alleen statische hosting met HTTPS nodig.
+
 ## Testen en publiceren
 
 ```sh

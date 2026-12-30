@@ -1,3 +1,7 @@
+# Provider builds
+/gedachtegoederen.nl-v*.zip
+/.provider-*/
+
 # Logs
 logs
 *.log
